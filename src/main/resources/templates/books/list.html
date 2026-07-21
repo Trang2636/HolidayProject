@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Quản lý Sách - LibraryMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="d-flex">
+  <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+  <div class="main-content w-100">
+    <div th:replace="~{fragments/navbar :: navbar('Quản lý Sách')}"></div>
+    <div class="page-body">
+
+      <!-- Header -->
+      <div class="page-header d-flex align-items-start justify-content-between">
+        <div>
+          <h2><i class="bi bi-book me-2"></i>Danh sách Sách</h2>
+          <p>Quản lý toàn bộ đầu sách trong thư viện</p>
+        </div>
+        <a th:href="@{/books/new}" class="btn btn-primary">
+          <i class="bi bi-plus-lg me-2"></i>Thêm sách
+        </a>
+      </div>
+
+      <!-- Flash -->
+      <div th:if="${successMessage}" class="alert alert-success alert-dismissible mb-4">
+        <i class="bi bi-check-circle-fill"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible mb-4">
+        <i class="bi bi-exclamation-circle-fill"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="card mb-4">
+        <div class="card-body py-3">
+          <form th:action="@{/books}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+              <div class="search-wrap">
+                <i class="bi bi-search si"></i>
+                <input type="text" name="keyword" class="form-control"
+                       th:value="${searchRequest?.keyword}" placeholder="Tên sách, ISBN, Tác giả..."/>
+              </div>
+            </div>
+            <div class="col-md-2">
+              <select name="categoryId" class="form-select">
+                <option value="">Tất cả thể loại</option>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.categoryName}"
+                        th:selected="${c.id == searchRequest?.categoryId}"></option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select name="status" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                <option value="AVAILABLE" th:selected="${searchRequest?.status?.name() == 'AVAILABLE'}">Còn sách</option>
+                <option value="OUT_OF_STOCK" th:selected="${searchRequest?.status?.name() == 'OUT_OF_STOCK'}">Hết sách</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select name="sortBy" class="form-select">
+                <option value="title" th:selected="${searchRequest?.sortBy == 'title'}">Tên sách</option>
+                <option value="createdAt" th:selected="${searchRequest?.sortBy == 'createdAt'}">Ngày thêm</option>
+                <option value="availableQuantity" th:selected="${searchRequest?.sortBy == 'availableQuantity'}">Số lượng</option>
+              </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+              <button type="submit" class="btn btn-primary flex-grow-1">
+                <i class="bi bi-funnel"></i> Lọc
+              </button>
+              <a th:href="@{/books}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-lg"></i>
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="card-header">
+          <h5>
+            Danh sách
+            <span class="count-badge ms-2" th:text="${books?.totalElements ?: 0} + ' sách'"></span>
+          </h5>
+          <div class="d-flex gap-2">
+            <select name="size" id="pageSize" class="form-select form-select-sm" style="width:auto;"
+                    onchange="changePageSize(this.value)">
+              <option value="10" th:selected="${books?.pageSize == 10}">10 / trang</option>
+              <option value="25" th:selected="${books?.pageSize == 25}">25 / trang</option>
+              <option value="50" th:selected="${books?.pageSize == 50}">50 / trang</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Sách</th>
+                <th>ISBN</th>
+                <th>Thể loại</th>
+                <th>Tác giả</th>
+                <th>Tồn kho</th>
+                <th>Giá</th>
+                <th>Trạng thái</th>
+                <th class="text-center">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="book, i : ${books?.content}">
+                <td style="color:var(--text-muted); font-size:12px;"
+                    th:text="${books.currentPage * books.pageSize + i.index + 1}"></td>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="book-cover"><i class="bi bi-book"></i></div>
+                    <div>
+                      <div style="font-weight:600; font-size:14px;" th:text="${book.title}"></div>
+                      <div style="font-size:12px; color:var(--text-muted);" th:text="${book.publisherName}"></div>
+                    </div>
+                  </div>
+                </td>
+                <td><code style="color:var(--accent); font-size:12px;" th:text="${book.isbn}"></code></td>
+                <td th:text="${book.categoryName}" style="font-size:13px;"></td>
+                <td th:text="${book.authorName}" style="font-size:13px;"></td>
+                <td>
+                  <span th:text="${book.availableQuantity} + '/' + ${book.quantity}"
+                        th:style="${book.availableQuantity == 0} ? 'color:var(--danger);font-weight:600;' : 'color:var(--success);font-weight:600;'"></span>
+                </td>
+                <td style="font-size:13px; white-space:nowrap;"
+                    th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                <td>
+                  <span class="badge-pill"
+                        th:classappend="${book.status?.name() == 'AVAILABLE' ? 'bp-available' : 'bp-out'}"
+                        th:text="${book.status?.name() == 'AVAILABLE' ? 'Còn sách' : 'Hết sách'}"></span>
+                </td>
+                <td class="text-center">
+                  <div class="d-flex gap-1 justify-content-center">
+                    <a th:href="@{/books/{id}(id=${book.id})}" class="btn-icon bi-view" title="Xem">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                    <a th:href="@{/books/edit/{id}(id=${book.id})}" class="btn-icon bi-edit" title="Sửa">
+                      <i class="bi bi-pencil"></i>
+                    </a>
+                    <button class="btn-icon bi-delete" title="Xóa"
+                            onclick="confirmDelete(this)"
+                            th:data-id="${book.id}" th:data-name="${book.title}">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${books == null or books.content.isEmpty()}">
+                <td colspan="9">
+                  <div class="empty-state">
+                    <i class="bi bi-book-x"></i>
+                    <h5>Không có sách nào</h5>
+                    <p>Thử thay đổi bộ lọc hoặc thêm sách mới</p>
+                    <a th:href="@{/books/new}" class="btn btn-primary mt-3">
+                      <i class="bi bi-plus-lg me-2"></i>Thêm sách đầu tiên
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="card-footer d-flex align-items-center justify-content-between"
+             th:if="${books != null and books.totalPages > 1}">
+          <small style="color:var(--text-muted);">
+            Trang <strong th:text="${books.currentPage + 1}"></strong>
+            / <span th:text="${books.totalPages}"></span>
+            &nbsp;·&nbsp; <span th:text="${books.totalElements}"></span> kết quả
+          </small>
+          <nav>
+            <ul class="pagination mb-0">
+              <li class="page-item" th:classappend="${books.first ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/books(page=${books.currentPage - 1}, size=${books.pageSize})}">
+                  <i class="bi bi-chevron-left"></i>
+                </a>
+              </li>
+              <li class="page-item" th:each="p : ${#numbers.sequence(0, books.totalPages - 1)}"
+                  th:classappend="${p == books.currentPage ? 'active' : ''}">
+                <a class="page-link" th:href="@{/books(page=${p}, size=${books.pageSize})}"
+                   th:text="${p + 1}"></a>
+              </li>
+              <li class="page-item" th:classappend="${books.last ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/books(page=${books.currentPage + 1}, size=${books.pageSize})}">
+                  <i class="bi bi-chevron-right"></i>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content" style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;">
+      <div class="modal-body text-center py-4 px-4">
+        <div style="width:56px;height:56px;background:var(--danger-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px;color:var(--danger);">
+          <i class="bi bi-trash"></i>
+        </div>
+        <h6 style="font-weight:600;margin-bottom:8px;">Xác nhận xóa</h6>
+        <p id="deleteMsg" style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;"></p>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary flex-grow-1" data-bs-dismiss="modal">Hủy</button>
+          <form id="deleteForm" method="post" class="flex-grow-1">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" class="btn btn-danger w-100">Xóa</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function confirmDelete(btn) {
+    const id = btn.dataset.id;
+    const name = btn.dataset.name;
+    document.getElementById('deleteMsg').textContent = 'Bạn có chắc muốn xóa sách "' + name + '"?';
+    document.getElementById('deleteForm').action = '/books/delete/' + id;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+  }
+  function changePageSize(size) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('size', size);
+    url.searchParams.set('page', '0');
+    window.location.href = url.toString();
+  }
+</script>
+</body>
+</html>

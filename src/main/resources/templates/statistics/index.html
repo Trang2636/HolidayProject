@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Thong ke - LibraryMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body><div class="d-flex">
+  <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+  <main class="main-content w-100"><div th:replace="~{fragments/navbar :: navbar('Thong ke bao cao')}"></div>
+    <div class="page-body">
+      <div class="row g-4 mb-4">
+        <div class="col-md-2" th:each="entry:${stats}"><div class="stat-card"><div class="stat-number" th:text="${entry.value}"></div><div class="stat-label" th:text="${entry.key}"></div></div></div>
+      </div>
+      <div class="card"><div class="card-header"><h5>Phieu muon gan day</h5></div><div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>ID</th><th>Doc gia</th><th>Ngay muon</th><th>Han tra</th><th>Trang thai</th></tr></thead>
+        <tbody><tr th:each="b:${recentBorrows}"><td th:text="${b.id}"></td><td th:text="${b.readerName}"></td><td th:text="${b.borrowDate}"></td><td th:text="${b.dueDate}"></td><td th:text="${b.status}"></td></tr></tbody>
+      </table></div></div>
+    </div>
+  </main>
+</div></body></html>

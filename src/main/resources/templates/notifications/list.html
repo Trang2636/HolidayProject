@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Thong bao - LibraryMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body><div class="d-flex">
+  <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+  <main class="main-content w-100"><div th:replace="~{fragments/navbar :: navbar('Thong bao')}"></div>
+    <div class="page-body">
+      <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+      <form th:action="@{/notifications/save}" method="post" class="card card-body row g-3 mb-4">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <div class="col-md-4"><input class="form-control" name="title" placeholder="Tieu de" required></div>
+        <div class="col-md-3"><input class="form-control" name="receiver" placeholder="Nguoi nhan" required></div>
+        <div class="col-md-3"><input class="form-control" name="content" placeholder="Noi dung" required></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100">Gui</button></div>
+      </form>
+      <div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>ID</th><th>Tieu de</th><th>Nguoi nhan</th><th>Ngay gui</th><th>Trang thai</th><th></th></tr></thead>
+        <tbody><tr th:each="n:${notifications}">
+          <td th:text="${n.id}"></td><td th:text="${n.title}"></td><td th:text="${n.receiver}"></td><td th:text="${n.sendDate}"></td><td th:text="${n.status}"></td>
+          <td class="text-end"><form th:action="@{/notifications/read/{id}(id=${n.id})}" method="post"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/><button class="btn btn-sm btn-outline-primary">Da doc</button></form></td>
+        </tr></tbody>
+      </table></div></div>
+    </div>
+  </main>
+</div></body></html>

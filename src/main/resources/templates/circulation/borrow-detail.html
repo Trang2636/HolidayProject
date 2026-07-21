@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Chi tiet phieu muon - LibraryMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body><div class="d-flex">
+  <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+  <main class="main-content w-100"><div th:replace="~{fragments/navbar :: navbar('Chi tiet phieu muon')}"></div>
+    <div class="page-body">
+      <div class="page-header d-flex justify-content-between"><h2 th:text="${'Phieu muon #' + borrow.id}"></h2><a th:href="@{/borrow}" class="btn btn-outline-secondary">Quay lai</a></div>
+      <div class="card mb-4"><div class="card-body row g-3">
+        <div class="col-md-3"><strong>Doc gia:</strong> <span th:text="${borrow.reader.fullName}"></span></div>
+        <div class="col-md-3"><strong>Ngay muon:</strong> <span th:text="${borrow.borrowDate}"></span></div>
+        <div class="col-md-3"><strong>Han tra:</strong> <span th:text="${borrow.dueDate}"></span></div>
+        <div class="col-md-3"><strong>Trang thai:</strong> <span th:text="${borrow.status}"></span></div>
+      </div></div>
+      <div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>Sach</th><th>ISBN</th><th>Tinh trang tra</th></tr></thead>
+        <tbody><tr th:each="d:${borrow.borrowDetails}">
+          <td th:text="${d.book.title}"></td><td th:text="${d.book.isbn}"></td><td th:text="${d.returnStatus ?: 'Chua tra'}"></td>
+        </tr></tbody>
+      </table></div></div>
+    </div>
+  </main>
+</div></body></html>

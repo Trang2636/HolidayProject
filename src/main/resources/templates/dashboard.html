@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Dashboard - LibraryMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="d-flex">
+  <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+  <div class="main-content w-100">
+    <div th:replace="~{fragments/navbar :: navbar('Dashboard')}"></div>
+    <div class="page-body">
+
+      <div class="page-header d-flex align-items-center justify-content-between">
+        <div>
+          <h2>Tổng quan hệ thống</h2>
+          <p>Thống kê hoạt động thư viện hôm nay</p>
+        </div>
+        <span style="font-size:13px; color:var(--text-muted);">
+          <i class="bi bi-calendar3 me-1"></i>
+          <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy')}"></span>
+        </span>
+      </div>
+
+      <!-- Flash message -->
+      <div th:if="${successMessage}" class="alert alert-success alert-dismissible mb-4">
+        <i class="bi bi-check-circle-fill"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- ── Stat Cards ── -->
+      <div class="row g-4 mb-4">
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card c-purple">
+            <div class="stat-number" th:text="${stats?.totalBooks ?: 0}">1,248</div>
+            <div class="stat-label">Tổng số sách</div>
+            <i class="bi bi-book stat-icon"></i>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card c-teal">
+            <div class="stat-number" th:text="${stats?.totalReaders ?: 0}">342</div>
+            <div class="stat-label">Độc giả</div>
+            <i class="bi bi-people stat-icon"></i>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card c-green">
+            <div class="stat-number" th:text="${stats?.borrowedToday ?: 0}">28</div>
+            <div class="stat-label">Mượn hôm nay</div>
+            <i class="bi bi-arrow-left-right stat-icon"></i>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card c-orange">
+            <div class="stat-number" th:text="${stats?.returnedToday ?: 0}">15</div>
+            <div class="stat-label">Trả hôm nay</div>
+            <i class="bi bi-arrow-return-left stat-icon"></i>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card c-red">
+            <div class="stat-number" th:text="${stats?.overdueCount ?: 0}">7</div>
+            <div class="stat-label">Quá hạn</div>
+            <i class="bi bi-exclamation-circle stat-icon"></i>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card c-pink">
+            <div class="stat-number" th:text="${stats?.unpaidFines ?: 0}">3</div>
+            <div class="stat-label">Chưa nộp phạt</div>
+            <i class="bi bi-cash stat-icon"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Recent Borrows + Quick Actions ── -->
+      <div class="row g-4">
+
+        <!-- Recent Borrows -->
+        <div class="col-lg-8">
+          <div class="card h-100">
+            <div class="card-header">
+              <h5><i class="bi bi-clock-history me-2"></i>Mượn sách gần đây</h5>
+              <a th:href="@{/borrow}" class="btn btn-outline-secondary btn-sm">Xem tất cả</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Mã phiếu</th>
+                    <th>Độc giả</th>
+                    <th>Ngày mượn</th>
+                    <th>Hạn trả</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="slip : ${recentBorrows}" th:if="${recentBorrows != null}">
+                    <td>
+                      <a th:href="@{/borrow/{id}(id=${slip.id})}"
+                         style="color:var(--accent); text-decoration:none; font-weight:600;"
+                         th:text="'#' + ${slip.id}"></a>
+                    </td>
+                    <td th:text="${slip.readerName}"></td>
+                    <td th:text="${#temporals.format(slip.borrowDate,'dd/MM/yyyy')}"></td>
+                    <td th:text="${#temporals.format(slip.dueDate,'dd/MM/yyyy')}"></td>
+                    <td>
+                      <span class="badge-pill"
+                            th:classappend="${slip.status == T(com.library_management_system.enums.BorrowStatus).BORROWED ? 'bp-borrowed' :
+                                            (slip.status == T(com.library_management_system.enums.BorrowStatus).OVERDUE ? 'bp-overdue' :
+                                            (slip.status == T(com.library_management_system.enums.BorrowStatus).RETURNED ? 'bp-returned' : 'bp-pending'))}"
+                            th:text="${slip.status}"></span>
+                    </td>
+                  </tr>
+                  <tr th:if="${recentBorrows == null or recentBorrows.isEmpty()}">
+                    <td colspan="5" class="text-center py-4" style="color:var(--text-muted);">
+                      <i class="bi bi-inbox me-2"></i>Chưa có dữ liệu
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-header"><h5><i class="bi bi-lightning-charge me-2"></i>Thao tác nhanh</h5></div>
+            <div class="card-body d-grid gap-2">
+              <a th:href="@{/borrow/new}" class="btn btn-primary text-start">
+                <i class="bi bi-plus-circle me-2"></i>Tạo phiếu mượn
+              </a>
+              <a th:href="@{/returnslip/new}" class="btn btn-outline-secondary text-start">
+                <i class="bi bi-arrow-return-left me-2"></i>Xử lý trả sách
+              </a>
+              <a th:href="@{/books/new}" class="btn btn-outline-secondary text-start">
+                <i class="bi bi-book-fill me-2"></i>Thêm sách mới
+              </a>
+              <a th:href="@{/readers/new}" class="btn btn-outline-secondary text-start">
+                <i class="bi bi-person-plus me-2"></i>Thêm độc giả
+              </a>
+              <a th:href="@{/fine}" class="btn btn-outline-secondary text-start">
+                <i class="bi bi-exclamation-triangle me-2"></i>Quản lý tiền phạt
+              </a>
+              <a th:href="@{/statistics}" class="btn btn-outline-secondary text-start">
+                <i class="bi bi-bar-chart me-2"></i>Xem báo cáo
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

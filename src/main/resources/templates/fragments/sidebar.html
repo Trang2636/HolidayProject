@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ═══════ SIDEBAR FRAGMENT ═══════ -->
+<aside th:fragment="sidebar" class="sidebar" id="sidebar">
+
+  <a class="sidebar-brand" th:href="@{/dashboard}">
+    <div class="brand-icon"><i class="bi bi-book-half"></i></div>
+    <div class="brand-text">
+      <strong>LibraryMS</strong>
+      <small>Quản lý Thư viện</small>
+    </div>
+  </a>
+
+  <nav class="sidebar-body">
+
+    <div class="nav-group">
+      <div class="nav-group-title">Tổng quan</div>
+      <a class="nav-link" th:href="@{/dashboard}"
+         th:classappend="${currentPage == 'dashboard' ? 'active' : ''}">
+        <i class="bi bi-grid-1x2"></i> Dashboard
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Quản lý Sách</div>
+      <a class="nav-link" th:href="@{/books}"
+         th:classappend="${currentPage == 'books' ? 'active' : ''}">
+        <i class="bi bi-book"></i> Sách
+      </a>
+      <a class="nav-link" th:href="@{/categories}"
+         th:classappend="${currentPage == 'categories' ? 'active' : ''}">
+        <i class="bi bi-tag"></i> Thể loại
+      </a>
+      <a class="nav-link" th:href="@{/authors}"
+         th:classappend="${currentPage == 'authors' ? 'active' : ''}">
+        <i class="bi bi-person-badge"></i> Tác giả
+      </a>
+      <a class="nav-link" th:href="@{/publishers}"
+         th:classappend="${currentPage == 'publishers' ? 'active' : ''}">
+        <i class="bi bi-building"></i> Nhà xuất bản
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Lưu thông</div>
+      <a class="nav-link" th:href="@{/borrow}"
+         th:classappend="${currentPage == 'borrow' ? 'active' : ''}">
+        <i class="bi bi-arrow-left-right"></i> Phiếu mượn
+      </a>
+      <a class="nav-link" th:href="@{/returnslip}"
+         th:classappend="${currentPage == 'return' ? 'active' : ''}">
+        <i class="bi bi-arrow-return-left"></i> Phiếu trả
+      </a>
+      <a class="nav-link" th:href="@{/reservation}"
+         th:classappend="${currentPage == 'reservation' ? 'active' : ''}">
+        <i class="bi bi-bookmark-check"></i> Đặt trước
+      </a>
+      <a class="nav-link" th:href="@{/fine}"
+         th:classappend="${currentPage == 'fine' ? 'active' : ''}">
+        <i class="bi bi-exclamation-triangle"></i> Tiền phạt
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Người dùng</div>
+      <a class="nav-link" th:href="@{/readers}"
+         th:classappend="${currentPage == 'readers' ? 'active' : ''}">
+        <i class="bi bi-people"></i> Độc giả
+      </a>
+      <a class="nav-link" th:href="@{/employees}"
+         th:classappend="${currentPage == 'employees' ? 'active' : ''}">
+        <i class="bi bi-person-workspace"></i> Nhân viên
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Tiện ích</div>
+      <a class="nav-link" th:href="@{/notifications}"
+         th:classappend="${currentPage == 'notifications' ? 'active' : ''}">
+        <i class="bi bi-bell"></i> Thông báo
+        <span class="nav-badge" th:if="${unreadCount > 0}" th:text="${unreadCount}">3</span>
+      </a>
+      <a class="nav-link" th:href="@{/statistics}"
+         th:classappend="${currentPage == 'statistics' ? 'active' : ''}">
+        <i class="bi bi-bar-chart-line"></i> Thống kê
+      </a>
+    </div>
+
+  </nav>
+
+  <div class="sidebar-footer">
+    <form th:action="@{/auth/logout}" method="post">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button type="submit" class="nav-link w-100 border-0 bg-transparent text-start"
+              style="color:var(--danger);">
+        <i class="bi bi-box-arrow-left"></i> Đăng xuất
+      </button>
+    </form>
+  </div>
+
+</aside>
+
+</body>
+</html>
